@@ -35,6 +35,11 @@ export SPOOL_HAM_DIR="${SPOOL_DIR}/ham"
 export SPOOL_LEARN_SPAM_DIR="${SPOOL_DIR}/processing/spam"
 export SPOOL_LEARN_HAM_DIR="${SPOOL_DIR}/processing/ham"
 
+# Shared lock to prevent concurrent SpamAssassin Bayes operations.
+LOCK_FD=9
+exec ${LOCK_FD}>/run/lock/spamassassin-bayes.lock
+flock -x ${LOCK_FD}
+
 if [ -e ${LOCK_FILE} ]; then
     find $(dirname ${LOCK_FILE}) -maxdepth 1 -ctime 1 "$(basename ${LOCK_FILE})" >/dev/null 2>&1
     if [ X"$?" == X'0' ]; then
