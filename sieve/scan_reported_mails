@@ -50,12 +50,9 @@ if [ -e ${LOCK_FILE} ]; then
 fi
 
 for dir in "${SPOOL_DIR}" "${SPOOL_LEARN_SPAM_DIR}" "${SPOOL_LEARN_HAM_DIR}"; do
-    if [[ ! -d ${dir} ]]; then
-        mkdir -p ${dir}
-    fi
-
-    chown ${OWNER}:${GROUP} ${dir}
-    chmod 0775 ${dir}
+    mkdir -p "${dir}"
+    chown "${OWNER}:${GROUP}" "${dir}"
+    chmod 0775 "${dir}"
 done
 
 # If there're a lot files, direct 'mv' command may fail with error like
@@ -72,16 +69,16 @@ find ${SPOOL_LEARN_HAM_DIR}  -type f -name '*.eml' -exec chmod 640 {} \;
 # scan.
 rmdir ${SPOOL_LEARN_SPAM_DIR} &>/dev/null
 if [[ X"$?" != X'0' ]]; then
-    output="$(sudo -u ${SPAMD_USER} ${SA_LEARN} --spam ${SPOOL_LEARN_SPAM_DIR})"
+    output="$(sudo -u ${SPAMD_USER} ${SA_LEARN} --spam ${SPOOL_LEARN_SPAM_DIR} 2>&1)"
     rm -rf ${SPOOL_LEARN_SPAM_DIR} &>/dev/null
-    ${LOG} '[SPAM]' ${output}
+    ${LOG} '[SPAM]' "${output}"
 fi
 
 rmdir ${SPOOL_LEARN_HAM_DIR} &>/dev/null
 if [[ X"$?" != X'0' ]]; then
-    output="$(sudo -u ${SPAMD_USER} ${SA_LEARN} --ham ${SPOOL_LEARN_HAM_DIR})"
+    output="$(sudo -u ${SPAMD_USER} ${SA_LEARN} --ham ${SPOOL_LEARN_HAM_DIR} 2>&1)"
     rm -rf ${SPOOL_LEARN_HAM_DIR} &>/dev/null
-    ${LOG} '[CLEAN]' ${output}
+    ${LOG} '[CLEAN]' "${output}"
 fi
 
 sudo -u ${SPAMD_USER} sa-learn --sync >/dev/null
